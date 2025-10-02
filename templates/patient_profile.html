@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Profile</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        setLogLevel('debug');
+
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth, currentUserId;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            // 1. Authentication Setup
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUserId = user.uid;
+                } else if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    const anonymousUser = await signInAnonymously(auth);
+                    currentUserId = anonymousUser.user.uid;
+                }
+
+                // Wait for the user ID to be set before fetching data
+                if (currentUserId) {
+                    // Start all listeners once authorized
+                    console.log("Firestore ready. User ID:", currentUserId);
+                    listenToVitals();
+                    listenToMasterData();
+                    listenToDietPlan();
+                }
+            });
+
+            // Utility to get the document path for a specific client
+            const getClientDocRef = (collectionName, documentId = 'master') => {
+                const clientID = document.getElementById('patient-id').value;
+                // Path: /artifacts/{appId}/users/{userId}/client_data/{clientId}/master_data/
+                return doc(db, 'artifacts', appId, 'users', currentUserId, 'client_data', clientID, collectionName, documentId);
+            };
+
+            // --- REAL-TIME DATA LISTENERS ---
+
+            function listenToVitals() {
+                const vitalsRef = getClientDocRef('client_vitals', 'daily_log');
+                onSnapshot(vitalsRef, (docSnap) => {
+                    const data = docSnap.exists() ? docSnap.data() : { weight: 70, sleep: 8, water: 2, mood: 5 };
+                    
+                    document.getElementById('vitals-weight').textContent = `${data.weight || 'N/A'} kg`;
+                    document.getElementById('vitals-sleep').textContent = `${data.sleep || 'N/A'} hours`;
+                    document.getElementById('vitals-water').textContent = `${data.water || 'N/A'} liters`;
+                    document.getElementById('vitals-mood').textContent = `${data.mood || 'N/A'} / 10`;
+                }, (error) => {
+                    console.error("Error listening to Vitals:", error);
+                });
+            }
+
+            function listenToMasterData() {
+                const masterRef = getClientDocRef('client_master_data', 'profile');
+                onSnapshot(masterRef, (docSnap) => {
+                    const data = docSnap.exists() ? docSnap.data() : { dosha: 'Pitta (Mock)', allergies: ['Peanuts', 'Dairy'] };
+                    
+                    document.getElementById('master-dosha').textContent = data.dosha || 'Unknown';
+                    document.getElementById('master-allergies').textContent = (data.allergies && data.allergies.join(', ')) || 'None recorded';
+                }, (error) => {
+                    console.error("Error listening to Master Data:", error);
+                });
+            }
+
+            // Function to save the diet plan
+            window.saveDietPlan = async function() {
+                const planText = document.getElementById('diet-plan-textarea').value;
+                const planRef = getClientDocRef('client_diet_plans', 'monthly_plan');
+                
+                try {
+                    await setDoc(planRef, { plan: planText, timestamp: new Date().toISOString() });
+                    document.getElementById('save-status').textContent = 'Plan saved successfully!';
+                    setTimeout(() => document.getElementById('save-status').textContent = '', 3000);
+                } catch (e) {
+                    console.error("Error saving document: ", e);
+                    document.getElementById('save-status').textContent = 'Error saving plan.';
+                }
+            };
+
+            // Function to listen for the diet plan
+            function listenToDietPlan() {
+                const planRef = getClientDocRef('client_diet_plans', 'monthly_plan');
+                onSnapshot(planRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const planData = docSnap.data();
+                        document.getElementById('diet-plan-textarea').value = planData.plan || '';
+                        console.log("Diet plan loaded:", planData.plan);
+                    } else {
+                        document.getElementById('diet-plan-textarea').value = 'Start typing the monthly diet plan here...';
+                    }
+                }, (error) => {
+                    console.error("Error listening to Diet Plan:", error);
+                });
+            }
+
+            // --- VIDEO CALL LOGIC (Local Stream Simulation) ---
+
+            const localVideo = document.getElementById('localVideo');
+            let localStream = null;
+
+            window.startVideo = async function() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                    localVideo.srcObject = stream;
+                    localStream = stream;
+                    document.getElementById('start-call-btn').style.display = 'none';
+                    document.getElementById('end-call-btn').style.display = 'inline-block';
+                    document.getElementById('call-status').textContent = 'Live Local Stream';
+                } catch (err) {
+                    console.error("Error accessing media devices: ", err);
+                    document.getElementById('call-status').textContent = 'Error: Cannot access camera/mic.';
+                }
+            };
+
+            window.endVideo = function() {
+                if (localStream) {
+                    localStream.getTracks().forEach(track => track.stop());
+                }
+                localVideo.srcObject = null;
+                localStream = null;
+                document.getElementById('start-call-btn').style.display = 'inline-block';
+                document.getElementById('end-call-btn').style.display = 'none';
+                document.getElementById('call-status').textContent = 'Call Ended';
+            };
+
+            // Ensure the start button is visible initially
+            document.getElementById('start-call-btn').style.display = 'inline-block';
+            document.getElementById('end-call-btn').style.display = 'none';
+            document.getElementById('call-status').textContent = 'Ready to call.';
+
+        });
+    </script>
+</head>
+<body>
+    
+    <div class="dashboard-container">
+        
+        <div class="logo-header">
+            <h1>AYURVEDA+ HEALTH</h1>
+        </div>
+
+        <div class="main-content">
+            
+            <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+                
+                <div class="right-column">
+                    
+                    <div class="tab-navigation">
+                        <a href="{{ url_for('doctor_dashboard') }}" class="nav-tab">Dashboard</a>
+                        <a href="{{ url_for('therapy_plans') }}" class="nav-tab">Therapy</a>
+                        <a href="{{ url_for('medication_list') }}" class="nav-tab">Medication</a>
+                        <a href="{{ url_for('upload_document') }}" class="nav-tab">Upload Document</a>
+                        <a href="{{ url_for('ai_assistant') }}" class="nav-tab">AI Assistant</a>
+                    </div>
+                    
+                    <input type="hidden" id="patient-id" value="{{ patient_id }}">
+                    <h2 style="color: #38761d; margin-top: 0;">{{ patient.name }} - Comprehensive Profile</h2>
+
+                    <div class="detail-grid" style="grid-template-columns: 2fr 1fr;">
+
+                        <!-- LEFT COLUMN: Real-Time Vitals and Diet Plan Creator -->
+                        <div style="grid-column: 1 / span 1;">
+                            
+                            <!-- Video Call Block -->
+                            <div class="data-block" style="margin-bottom: 15px;">
+                                <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                    One-to-One Video Consultation
+                                    <span id="call-status" style="font-size: 12px; color: #777;">Ready to call.</span>
+                                </h4>
+                                <video id="localVideo" autoplay muted style="width: 100%; height: 300px; background-color: #000; border-radius: 8px;"></video>
+                                <div style="margin-top: 10px; display: flex; gap: 10px;">
+                                    <button id="start-call-btn" onclick="startVideo()" class="action-button new-patient-button" style="width: 50%; display: none;">
+                                        <i class="fas fa-video"></i> Start Local Video
+                                    </button>
+                                    <button id="end-call-btn" onclick="endVideo()" class="action-button follow-up-button" style="width: 50%; background-color: #b73838; display: none;">
+                                        <i class="fas fa-phone-slash"></i> End Call
+                                    </button>
+                                </div>
+                                <p style="font-size: 12px; color: #999; margin-top: 5px;">Note: This demonstrates local video stream access. A full peer-to-peer call requires a separate signaling server.</p>
+                            </div>
+
+                            <!-- Monthly Diet Plan Creator -->
+                            <div class="data-block" style="margin-bottom: 15px;">
+                                <h4>Monthly Diet Plan Creator</h4>
+                                <textarea id="diet-plan-textarea" rows="10" style="width: 100%; border: 1px solid #ccc; padding: 10px; border-radius: 5px; font-size: 14px;"></textarea>
+                                <button onclick="saveDietPlan()" class="action-button new-patient-button" style="width: 100%; margin-top: 10px; background-color: #f7b731;">
+                                    <i class="fas fa-cloud-upload-alt"></i> Save & Push Plan to Client
+                                </button>
+                                <p id="save-status" style="text-align: center; color: #38761d; margin-top: 10px; font-weight: bold;"></p>
+                            </div>
+
+                        </div>
+
+
+                        <!-- RIGHT COLUMN: Vitals and Master Data -->
+                        <div style="grid-column: 2 / span 1;">
+                            
+                            <!-- Real-Time Vitals -->
+                            <div class="data-block" style="margin-bottom: 15px;">
+                                <h4>Daily Vitals (Real-time)</h4>
+                                <div style="font-size: 16px;">
+                                    <p><i class="fas fa-weight-scale" style="color:#79a63c;"></i> Weight: <strong id="vitals-weight">N/A</strong></p>
+                                    <p><i class="fas fa-moon" style="color:#79a63c;"></i> Sleep: <strong id="vitals-sleep">N/A</strong></p>
+                                    <p><i class="fas fa-droplet" style="color:#79a63c;"></i> Water Intake: <strong id="vitals-water">N/A</strong></p>
+                                    <p><i class="fas fa-face-smile" style="color:#79a63c;"></i> Mood Score: <strong id="vitals-mood">N/A</strong></p>
+                                </div>
+                            </div>
+                            
+                            <!-- Master Data -->
+                            <div class="data-block" style="margin-bottom: 15px;">
+                                <h4>Ayurvedic Master Data</h4>
+                                <p style="font-size: 16px;">
+                                    <i class="fas fa-spa" style="color:#f7b731;"></i> Dosha Type: <strong id="master-dosha">Unknown</strong>
+                                </p>
+                                <p style="font-size: 16px;">
+                                    <i class="fas fa-hand-holding-medical" style="color:#f7b731;"></i> Known Allergies: <strong id="master-allergies">None recorded</strong>
+                                </p>
+                            </div>
+
+                            <!-- Empty Space for Future Charts -->
+                            <div class="data-block">
+                                <h4>Recent Client Progress</h4>
+                                <div class="chart-container" style="height: 150px; background-color: #f0f0f0;">
+                                    [Future chart showing progress]
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

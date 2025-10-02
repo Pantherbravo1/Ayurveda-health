@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            height: 75vh;
+            overflow: hidden;
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .chat-input {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            background-color: #fff;
+            display: flex;
+        }
+
+        .chat-input textarea {
+            flex-grow: 1;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 10px 15px;
+            resize: none;
+            margin-right: 10px;
+            font-size: 16px;
+            line-height: 1.4;
+            height: 40px;
+            transition: height 0.2s;
+        }
+
+        .chat-input button {
+            background-color: #38761d;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .chat-input button:hover {
+            background-color: #5d9e3d;
+        }
+
+        .chat-input button:active {
+            transform: scale(0.98);
+        }
+        
+        /* Message Bubbles */
+        .message-bubble {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .message-content {
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 85%;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .user .message-content {
+            background-color: #79a63c;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai .message-content {
+            background-color: #e0e0e0;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .ai {
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .ai-icon {
+            font-size: 20px;
+            color: #38761d;
+            margin-right: 10px;
+            margin-top: 5px;
+        }
+        
+        /* Loading Indicator */
+        .loading-dot {
+            height: 8px;
+            width: 8px;
+            background-color: white;
+            border-radius: 50%;
+            display: inline-block;
+            animation: dot-flicker 1.4s infinite ease-in-out both;
+            margin: 0 2px;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes dot-flicker {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+        
+        .ai-title {
+            color: #38761d;
+            padding: 15px 20px;
+            font-size: 20px;
+            font-weight: 600;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+        
+        /* Markdown styling for AI response */
+        .ai .message-content p { margin: 0 0 10px 0; }
+        .ai .message-content h1, .ai .message-content h2, .ai .message-content h3 { color: #38761d; margin-top: 15px; margin-bottom: 5px; }
+        .ai .message-content ul { padding-left: 20px; margin-top: 5px; }
+
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="logo-header">
+            <h1>AYURVEDA+ HEALTH</h1>
+        </div>
+
+        <div class="main-content">
+            <div class="tab-navigation" style="margin-bottom: 25px;">
+                <a href="{{ url_for('doctor_dashboard') }}" class="nav-tab">Dashboard</a>
+                <a href="{{ url_for('ai_assistant') }}" class="nav-tab active">AI Assistant</a>
+                <a href="{{ url_for('therapy_plans') }}" class="nav-tab">Therapy</a>
+                <a href="{{ url_for('medication_list') }}" class="nav-tab">Medication</a>
+                <a href="{{ url_for('upload_document') }}" class="nav-tab">Upload Document</a>
+            </div>
+
+            <div class="chat-container">
+                <div class="ai-title">Ayurvedic AI Plan Generator</div>
+                
+                <div class="chat-history" id="chatHistory">
+                    <div class="message-bubble ai">
+                        <i class="fas fa-microscope ai-icon"></i>
+                        <div class="message-content">
+                            Hello! I am your specialized Ayurvedic AI. I can help you generate diet plans, check herb interactions, and answer general consultation questions. **How can I assist your client care today?**
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <textarea id="promptInput" placeholder="Ask the AI for a meal plan, advice, or quick answer..."></textarea>
+                    <button id="sendButton" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatHistory = document.getElementById('chatHistory');
+        const promptInput = document.getElementById('promptInput');
+        const sendButton = document.getElementById('sendButton');
+        let isProcessing = false;
+
+        function addMessage(text, sender) {
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${sender}`;
+
+            if (sender === 'ai') {
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-microscope ai-icon';
+                bubble.appendChild(icon);
+            }
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            
+            if (sender === 'ai') {
+                // Use a library or function to convert markdown to HTML here if needed
+                // For simplicity, we just set innerHTML and rely on CSS for basic styling
+                content.innerHTML = text; 
+            } else {
+                content.textContent = text;
+            }
+            
+            bubble.appendChild(content);
+            chatHistory.appendChild(bubble);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function showLoading() {
+            isProcessing = true;
+            sendButton.disabled = true;
+            // Changed loading dot color for visibility on green button
+            sendButton.innerHTML = '<span class="loading-dot" style="background-color: white;"></span><span class="loading-dot" style="background-color: white;"></span><span class="loading-dot" style="background-color: white;"></span>';
+        }
+
+        function hideLoading() {
+            isProcessing = false;
+            sendButton.disabled = false;
+            sendButton.innerHTML = '<i class="fas fa-paper-plane"></i>';
+        }
+
+        async function sendMessage() {
+            if (isProcessing) return;
+
+            const prompt = promptInput.value.trim();
+            if (!prompt) return;
+
+            // 1. Display user message
+            addMessage(prompt, 'user');
+            promptInput.value = '';
+            showLoading();
+
+            try {
+                // 2. Call Flask API route
+                const response = await fetch('/api/generate_ai_response', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: prompt })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // 3. Display AI response
+                const aiText = data.response || "Sorry, I couldn't get a response from the AI.";
+                addMessage(aiText, 'ai');
+
+            } catch (error) {
+                console.error("AI Assistant Error:", error);
+                addMessage(`System Error: Could not connect to the assistant. Please check the server logs. (${error.message})`, 'ai');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Allow sending message with Enter key
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

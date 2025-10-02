@@ -1,0 +1,256 @@
+/* Basic inline CSS for a clean look, like the prototypes */
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    background-color: #f4f7f6; /* Light background like the dashboards */
+}
+.login-container {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 350px;
+    text-align: center;
+}
+.logo-header {
+    color: #38761d; /* Green color to match the theme */
+    font-size: 24px;
+    margin-bottom: 30px;
+    font-weight: bold;
+}
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+}
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+.login-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #79a63c; /* A primary green color for action buttons */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.login-button:hover {
+    background-color: #38761d;
+}
+/* You must add your dashboard CSS here too! */
+
+
+
+
+
+
+
+
+
+/* --- Base Styles --- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f0f0;
+    margin: 0;
+    padding: 0;
+    color: #333;
+    font-size: 14px; /* Reduced base font size */
+}
+
+/* Main Dashboard Container */
+.dashboard-container {
+    padding: 25px; /* Slightly reduced padding */
+}
+
+/* --- Branding and Header --- */
+.logo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.logo-header h1 {
+    color: #38761d;
+    margin: 0;
+    font-size: 28px; /* Reduced main heading size */
+    font-weight: 700;
+}
+
+.logo-header span {
+    font-size: 11px; /* Significantly reduced version text size */
+}
+
+/* --- Main Content Layout --- */
+.main-content {
+    margin-top: 15px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr; /* Slightly smaller left column */
+    gap: 25px; /* Slightly reduced gap */
+    align-items: start;
+}
+
+/* --- Left Column: Patient List --- */
+.left-column {
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Patient list item styles */
+.patient-list-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 5px; /* Adjusted padding */
+    border-bottom: 1px solid #eee;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.1s;
+}
+
+.patient-avatar {
+    width: 35px; /* Smaller avatar */
+    height: 35px;
+    background-color: #79a63c;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.patient-details strong {
+    font-size: 16px; /* Reduced name font */
+    display: block;
+    font-weight: 600;
+    color: #38761d;
+}
+
+.patient-details span {
+    font-size: 12px; /* Reduced condition font */
+    color: #777;
+}
+
+.action-button-group {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+/* Action Button Styles (Adjusted for smaller size) */
+.action-button {
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 5px; 
+    font-size: 14px; 
+    font-weight: bold;
+    text-align: center;
+    transition: background-color 0.2s;
+    flex-grow: 1;
+}
+
+.new-patient-button {
+    background-color: #79a63c;
+    color: white;
+}
+
+.new-patient-button:hover {
+    background-color: #5d9e3d;
+}
+
+.follow-up-button {
+    background-color: #f7b731;
+    color: white;
+}
+
+.follow-up-button:hover {
+    background-color: #e6a51f;
+}
+
+/* --- Right Column: Detail Grid --- */
+.right-column {
+    grid-column: 2 / span 1;
+}
+
+/* Tabs Navigation */
+.tab-navigation {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ddd;
+}
+
+.nav-tab {
+    text-decoration: none;
+    padding: 8px 12px;
+    color: #555;
+    font-weight: 600;
+    transition: color 0.1s;
+    margin-right: 10px;
+    border-bottom: 3px solid transparent;
+}
+
+.nav-tab:hover {
+    color: #38761d;
+}
+
+.nav-tab.active {
+    color: #38761d;
+    border-bottom: 3px solid #38761d;
+}
+
+/* Detail Grid Layout */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px; /* Reduced grid gap */
+}
+
+/* Data Block (Box) */
+.data-block {
+    background-color: white;
+    padding: 15px; /* Reduced block padding */
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    height: 100%;
+}
+
+.data-block h4 {
+    margin-top: 0;
+    color: #38761d;
+    font-size: 16px; /* Reduced block heading size */
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+}
+
+/* Chart Container */
+.chart-container {
+    background-color: #f8f8f8;
+    border: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 12px;
+    border-radius: 5px;
+    padding: 8px;
+    height: 120px; /* Reduced chart height */
+}

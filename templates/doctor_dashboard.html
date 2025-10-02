@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYURVEDA+ HEALTH Dashboard</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+</head>
+<body>
+    
+    <div class="dashboard-container">
+        
+        <div class="logo-header">
+            <h1>AYURVEDA+ HEALTH</h1>
+        </div>
+
+        <div class="main-content">
+            
+            <div class="dashboard-grid">
+                
+                <div class="left-column">
+                    
+                    <h3 style="display: flex; justify-content: space-between; align-items: center;">
+                        Patient Distribution
+                        <i class="fas fa-ellipsis-v" style="color: #777; cursor: pointer; font-size: 16px;"></i>
+                    </h3>
+                    
+                    {% for patient in patient_list %}
+                        <!-- FIX: This is the correct link to the dynamic patient profile page -->
+                        <a href="{{ url_for('patient_profile', patient_id=patient.id) }}" class="patient-list-item">
+                            <div class="patient-avatar"></div>
+                            <div class="patient-details">
+                                <strong>{{ patient.name }}</strong>
+                                <span>{{ patient.condition }}</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="margin-left: auto; color: #777;"></i>
+                        </a>
+                    {% endfor %}
+                    
+                    <div class="action-button-group">
+                        <a href="#" class="action-button new-patient-button">New Patient</a>
+                        <a href="#" class="action-button follow-up-button">Follow Up</a>
+                    </div>
+                    
+                </div>
+                
+                <div class="right-column">
+                    
+                    <div class="tab-navigation">
+                        <a href="{{ url_for('doctor_dashboard') }}" class="nav-tab active">Dashboard</a>
+                        <a href="{{ url_for('therapy_plans') }}" class="nav-tab">Therapy</a>
+                        <a href="{{ url_for('medication_list') }}" class="nav-tab">Medication</a>
+                        <a href="{{ url_for('upload_document') }}" class="nav-tab">Upload Document</a>
+                        <a href="{{ url_for('ai_assistant') }}" class="nav-tab">AI Assistant</a>
+                    </div>
+
+                    <div class="detail-grid">
+
+                        <div class="data-block" style="grid-column: 1 / span 1;">
+                            <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                Amit Patel
+                                <!-- This is the link for sending info -->
+                                <a href="{{ url_for('send_patient_info', patient_id=1) }}" class="action-button new-patient-button" style="padding: 5px 10px; font-size: 16px; flex-grow: 0;">Send Info</a>
+                            </h4>
+                            <p style="font-size: 16px;">rt sciatic, ophthalmology relief complaints</p>
+                            <span style="font-size: 14px; color: #777;">Chief Concern Date: 10:34:45</span>
+                            <span style="font-size: 14px; color: #777; margin-left: 20px;">Next Follow-up: 12.03.2026</span>
+                        </div>
+                        
+                        <div class="data-block" style="grid-column: 2 / span 1;">
+                            <h4 style="margin-bottom: 5px;">Dosha Type Distribution</h4>
+                            <div class="chart-container">
+                                <canvas id="doshaPieChart"></canvas>
+                            </div>
+                            <p id="doshaSummary" style="font-size: 14px; color: #777; text-align: center; margin-top: 10px;">Loading...</p>
+                        </div>
+                        
+                        <div class="data-block" style="grid-column: 1 / span 1;">
+                            <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                Dietary Recommendations
+                                <a href="{{ url_for('send_patient_info', patient_id=1) }}" class="action-button new-patient-button" style="padding: 5px 10px; font-size: 16px; flex-grow: 0;">Send Info</a>
+                            </h4>
+                            <ul style="list-style-type: none; padding-left: 0; font-size: 16px;">
+                                <li>• Recommended Paste for diet</li>
+                                <li>• Dry Fruits and Seeds on certain days</li>
+                            </ul>
+                        </div>
+
+                        <div class="data-block" style="grid-column: 2 / span 1;">
+                            <h4 style="margin-bottom: 5px;">Food Classification Suggestions</h4>
+                            <div class="chart-container">
+                                <canvas id="foodBarChart"></canvas>
+                            </div>
+                            <p style="font-size: 14px; color: #777; text-align: center; margin-top: 10px;">Protein, Fat, Vitamin Bar Chart</p>
+                        </div>
+                        
+                        <div class="data-block" style="grid-column: 1 / span 1;">
+                            <h4>Daily Food Log</h4>
+                            <div class="chart-container">
+                                <canvas id="foodLogChart"></canvas>
+                            </div>
+                            <!-- This is the link for sending info -->
+                            <a href="{{ url_for('send_patient_info', patient_id=1) }}" class="action-button follow-up-button" style="width: 100%; margin-top: 15px;">Send Route</a>
+                        </div>
+                        
+                        <div class="data-block" style="grid-column: 2 / span 1;">
+                            <h4 style="margin-bottom: 5px;">Progress Tracker</h4>
+                            <div class="chart-container">
+                                <canvas id="progressChart"></canvas>
+                            </div>
+                            <a href="#" class="action-button new-patient-button" style="width: 100%; margin-top: 15px; background-color: #5d9e3d;">Set Up</a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Logic to fetch Dosha data and render Pie Chart
+            fetch('/api/dosha_data')
+                .then(response => response.json())
+                .then(data => {
+                    const labels = data.map(item => item.label);
+                    const values = data.map(item => item.value);
+
+                    const summaryText = data.map(item => `${item.label} ${item.value}%`).join(', ');
+                    document.getElementById('doshaSummary').textContent = summaryText;
+
+                    const ctx = document.getElementById('doshaPieChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                data: values,
+                                backgroundColor: [
+                                    'rgba(255, 99, 132, 0.8)',
+                                    'rgba(54, 162, 235, 0.8)',
+                                    'rgba(75, 192, 192, 0.8)'
+                                ],
+                                borderColor: ['#fff', '#fff', '#fff'],
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                },
+                                title: {
+                                    display: false,
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(error => console.error('Error fetching chart data:', error));
+
+            // Placeholder logic for other charts
+            function createPlaceholderChart(elementId, chartType, label) {
+                const ctx = document.getElementById(elementId).getContext('2d');
+                new Chart(ctx, {
+                    type: chartType,
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                        datasets: [{
+                            label: label,
+                            data: [10, 20, 15, 25, 30],
+                            backgroundColor: chartType === 'bar' ? 'rgba(121, 166, 60, 0.6)' : 'rgba(121, 166, 60, 0.8)',
+                            borderColor: 'rgba(56, 118, 29, 1)',
+                            borderWidth: chartType === 'line' ? 3 : 1,
+                            tension: 0.4,
+                            fill: chartType === 'line' ? false : true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            createPlaceholderChart('foodBarChart', 'bar', 'Nutrients');
+            createPlaceholderChart('foodLogChart', 'line', 'Calories');
+            createPlaceholderChart('progressChart', 'line', 'Compliance');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Therapy Plans</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="logo-header">
+            <h1>AYURVEDA+ HEALTH</h1>
+        </div>
+        <div class="main-content">
+            <div class="tab-navigation">
+                <a href="{{ url_for('doctor_dashboard') }}" class="nav-tab">Dashboard</a>
+                <a href="{{ url_for('therapy_plans') }}" class="nav-tab active">Therapy</a>
+                <a href="{{ url_for('medication_list') }}" class="nav-tab">Medication</a>
+                <a href="{{ url_for('upload_document') }}" class="nav-tab">Upload Document</a>
+                <a href="{{ url_for('ai_assistant') }}" class="nav-tab">AI Assistant</a>
+            </div>
+
+            <h2 style="color: #38761d;">Client Therapy & Practice Protocols</h2>
+            <div class="detail-grid" style="grid-template-columns: 1fr 1fr;">
+
+                <div class="data-block">
+                    <h4><i class="fas fa-seedling"></i> Dinacharya (Daily Routine)</h4>
+                    <p style="color: #777;">Set a morning routine tailored to the patient's Dosha and current imbalances.</p>
+                    <ul style="list-style-type: none; padding-left: 0; font-size: 16px;">
+                        <li>• Recommended Wake Time: 6:00 AM</li>
+                        <li>• Tongue Scraping: Mandatory</li>
+                        <li>• Exercise: 20 minutes gentle movement</li>
+                    </ul>
+                    <button class="action-button new-patient-button" style="margin-top: 15px; width: 100%;">Create New Routine</button>
+                </div>
+
+                <div class="data-block">
+                    <h4><i class="fas fa-lungs"></i> Pranayama & Breathing</h4>
+                    <p style="color: #777;">Prescribe specific breathing exercises for mental clarity and energy balance.</p>
+                    <ul style="list-style-type: none; padding-left: 0; font-size: 16px;">
+                        <li>• Morning: Nadi Shodhana (Alternate Nostril) - 10 min</li>
+                        <li>• Evening: Bhramari (Humming Bee) - 5 min</li>
+                        <li>• Status: 85% Compliance</li>
+                    </ul>
+                    <button class="action-button follow-up-button" style="margin-top: 15px; width: 100%;">View Compliance Log</button>
+                </div>
+
+                <div class="data-block" style="grid-column: 1 / span 2;">
+                    <h4><i class="fas fa-chart-line"></i> Practice Progress Tracker</h4>
+                    <p style="color: #777;">Visualize patient adherence to prescribed therapies over time.</p>
+                    <div style="height: 250px; background-color: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <span style="color: #ccc;">[Placeholder for Progress Chart]</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

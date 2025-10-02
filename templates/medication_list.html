@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medication List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="logo-header">
+            <h1>AYURVEDA+ HEALTH</h1>
+        </div>
+        <div class="main-content">
+            <div class="tab-navigation">
+                <a href="{{ url_for('doctor_dashboard') }}" class="nav-tab">Dashboard</a>
+                <a href="{{ url_for('therapy_plans') }}" class="nav-tab">Therapy</a>
+                <a href="{{ url_for('medication_list') }}" class="nav-tab active">Medication</a>
+                <a href="{{ url_for('upload_document') }}" class="nav-tab">Upload Document</a>
+                <a href="{{ url_for('ai_assistant') }}" class="nav-tab">AI Assistant</a>
+            </div>
+
+            <h2 style="color: #38761d;">Active Client Prescriptions</h2>
+            <div class="detail-grid" style="grid-template-columns: 1fr;">
+
+                <div class="data-block">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h4><i class="fas fa-pills"></i> Current Prescriptions</h4>
+                        <button class="action-button new-patient-button" style="padding: 5px 10px; flex-grow: 0;">+ Add New</button>
+                    </div>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                        <thead>
+                            <tr style="background-color: #f0f0f0;">
+                                <th style="padding: 10px; text-align: left;">Medicine</th>
+                                <th style="padding: 10px; text-align: left;">Dosage</th>
+                                <th style="padding: 10px; text-align: left;">Duration</th>
+                                <th style="padding: 10px; text-align: left;">Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">Triphala Churna</td>
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">1 tsp at night</td>
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">3 Months</td>
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">Vata balancing, detox</td>
+                            </tr>
+                            <tr style="background-color: #fafafa;">
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">Ashwagandha</td>
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">500mg, twice daily</td>
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">Ongoing</td>
+                                <td style="padding: 10px; border-bottom: 1px solid #eee;">Stress management</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="data-block">
+                    <h4><i class="fas fa-history"></i> Past Medication History</h4>
+                    <p style="color: #777;">A summary of previously administered medicines and their outcomes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
